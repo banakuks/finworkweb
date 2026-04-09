@@ -275,7 +275,9 @@ const mockProjectList = [
         status: 'completed',
         startDate: '2025-08-15',
         endDate: '2025-11-10',
-        members: ['2', '4'],
+        member: [
+            { id: '3', name: 'Emma Watson', img: '/img/avatars/thumb-3.png' },
+        ],
     },
     {
         id: 'proj_03',
@@ -288,7 +290,13 @@ const mockProjectList = [
         status: 'active',
         startDate: '2025-11-01',
         endDate: '2026-03-15',
-        members: ['1', '6', '7', '3'],
+        member: [
+            {
+                id: '1',
+                name: 'Caroline Jensen',
+                img: '/img/avatars/thumb-1.png',
+            },
+        ],
     },
     {
         id: 'proj_04',
@@ -301,7 +309,9 @@ const mockProjectList = [
         status: 'active',
         startDate: '2025-09-20',
         endDate: '2026-01-20',
-        members: ['5', '8', '2'],
+        member: [
+            { id: '3', name: 'Emma Watson', img: '/img/avatars/thumb-3.png' },
+        ],
     },
 ]
 

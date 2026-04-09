@@ -5,39 +5,53 @@ import { APP_NAME } from 'constants/app.constant'
 
 const LOGO_SRC_PATH = '/img/logo/'
 
-const Logo = (props) => {
-    const { type, mode, gutter, className, imgClass, style, logoWidth } = props
+const Logo = ({
+    type = 'full',
+    mode = 'light',
+    gutter = '',
+    className = '',
+    imgClass = '',
+    style = {},
+}) => {
+    const imageSrc =
+        type === 'streamline'
+            ? `${LOGO_SRC_PATH}croppeddot.png`
+            : `${LOGO_SRC_PATH}finwork-logo.png`
+
+    const altText =
+        type === 'streamline' ? `${APP_NAME} icon` : `${APP_NAME} logo`
 
     return (
         <div
-            className={classNames('logo', className, gutter)}
-            style={{
-                ...style,
-                ...{ width: logoWidth },
-                width: '80%',
-            }}
+            className={classNames(
+                'logo flex items-center justify-center w-full h-full',
+                gutter,
+                className
+            )}
+            style={style}
         >
             <img
-                className={imgClass}
-                src={`${LOGO_SRC_PATH}finwork-logo.png`}
-                alt={`${APP_NAME} logo`}
+                src={imageSrc}
+                alt={altText}
+                className={classNames(
+                    'transition-all duration-300 ease-in-out object-contain',
+                    imgClass,
+                    type === 'streamline'
+                        ? 'w-8 h-8'
+                        : 'max-w-[160px] w-full h-auto'
+                )}
             />
         </div>
     )
 }
 
-// Logo.defaultProps = {
-//     mode: 'light',
-//     type: 'full',
-//     logoWidth: 'auto',
-// }
-
-// Logo.propTypes = {
-//     mode: PropTypes.oneOf(['light', 'dark']),
-//     type: PropTypes.oneOf(['full', 'streamline']),
-//     gutter: PropTypes.string,
-//     imgClass: PropTypes.string,
-//     logoWidth: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-// }
+Logo.propTypes = {
+    type: PropTypes.oneOf(['full', 'streamline']),
+    mode: PropTypes.oneOf(['light', 'dark']),
+    gutter: PropTypes.string,
+    className: PropTypes.string,
+    imgClass: PropTypes.string,
+    style: PropTypes.object,
+}
 
 export default Logo
