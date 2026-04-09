@@ -11,7 +11,9 @@ const HorizontalMenuItem = ({ nav, isLink, manuVariant }) => {
 
     const itemTitle = t(translateKey, title)
 
-    const renderIcon = icon && <span className="text-2xl">{navigationIcon[icon]}</span>
+    const renderIcon = icon && (
+        <span className="text-2xl">{navigationIcon[icon]}</span>
+    )
 
     return (
         <>

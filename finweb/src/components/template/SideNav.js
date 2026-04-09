@@ -1,28 +1,30 @@
-import React from 'react'
+import React, { memo } from 'react'
 import classNames from 'classnames'
+import { useSelector } from 'react-redux'
+
 import { ScrollBar } from 'components/ui'
-import PropTypes from 'prop-types'
+import Logo from 'components/template/Logo'
+import VerticalMenuContent from 'components/template/VerticalMenuContent'
+import useResponsive from 'utils/hooks/useResponsive'
+
 import {
     SIDE_NAV_WIDTH,
     SIDE_NAV_COLLAPSED_WIDTH,
     NAV_MODE_DARK,
     NAV_MODE_THEMED,
     NAV_MODE_TRANSPARENT,
-    SIDE_NAV_CONTENT_GUTTER,
     LOGO_X_GUTTER,
+    HEADER_HEIGHT_CLASS,
 } from 'constants/theme.constant'
-import Logo from 'components/template/Logo'
-import navigationConfig from 'configs/navigation.config'
-import VerticalMenuContent from 'components/template/VerticalMenuContent'
-import useResponsive from 'utils/hooks/useResponsive'
-import { useSelector } from 'react-redux'
 
-const sideNavStyle = {
+import navigationConfig from 'configs/navigation.config'
+
+const expandedStyle = {
     width: SIDE_NAV_WIDTH,
     minWidth: SIDE_NAV_WIDTH,
 }
 
-const sideNavCollapseStyle = {
+const collapsedStyle = {
     width: SIDE_NAV_COLLAPSED_WIDTH,
     minWidth: SIDE_NAV_COLLAPSED_WIDTH,
 }
@@ -45,29 +47,33 @@ const SideNav = () => {
 
     const { larger } = useResponsive()
 
-    const sideNavColor = () => {
-        if (navMode === NAV_MODE_THEMED) {
-            return `bg-${themeColor}-${primaryColorLevel} side-nav-${navMode}`
+    if (!larger.md) return null
+
+    const isCollapsed = sideNavCollapse
+
+    const sideNavClasses = classNames(
+        'side-nav h-screen flex flex-col transition-all duration-300 ease-in-out overflow-hidden',
+        {
+            'side-nav-expand': !isCollapsed,
+            [`side-nav-${navMode}`]: navMode !== NAV_MODE_THEMED,
+            [`bg-${themeColor}-${primaryColorLevel}`]:
+                navMode === NAV_MODE_THEMED,
         }
-        return `side-nav-${navMode}`
-    }
+    )
 
     const logoMode = () => {
-        if (navMode === NAV_MODE_THEMED) {
-            return NAV_MODE_DARK
-        }
-
-        if (navMode === NAV_MODE_TRANSPARENT) {
-            return mode
-        }
-
+        if (navMode === NAV_MODE_THEMED) return NAV_MODE_DARK
+        if (navMode === NAV_MODE_TRANSPARENT) return mode
         return navMode
     }
+
+    const logoType = isCollapsed ? 'streamline' : 'full'
+    const logoGutter = isCollapsed ? '' : LOGO_X_GUTTER
 
     const menuContent = (
         <VerticalMenuContent
             navMode={navMode}
-            collapsed={sideNavCollapse}
+            collapsed={isCollapsed}
             navigationTree={navigationConfig}
             routeKey={currentRouteKey}
             userAuthority={userAuthority}
@@ -76,54 +82,46 @@ const SideNav = () => {
     )
 
     return (
-        <>
-            {larger.md && (
-                <div
-                    style={
-                        sideNavCollapse ? sideNavCollapseStyle : sideNavStyle
-                    }
-                    className={classNames(
-                        'side-nav',
-                        sideNavColor(),
-                        !sideNavCollapse && 'side-nav-expand'
-                    )}
-                >
-                    <div className="side-nav-header">
-                        <Logo
-                            mode={logoMode()}
-                            type={sideNavCollapse ? 'streamline' : 'full'}
-                            gutter={
-                                sideNavCollapse
-                                    ? SIDE_NAV_CONTENT_GUTTER
-                                    : LOGO_X_GUTTER
-                            }
-                        />
+        <div
+            style={isCollapsed ? collapsedStyle : expandedStyle}
+            className={sideNavClasses}
+        >
+            <div
+                className={classNames(
+                    'side-nav-header border-b border-gray-200/80 dark:border-gray-700/80 flex-shrink-0',
+                    HEADER_HEIGHT_CLASS,
+                    isCollapsed
+                        ? 'flex items-center justify-center px-0'
+                        : 'flex items-center px-4'
+                )}
+            >
+                <Logo
+                    mode={logoMode()}
+                    type={logoType}
+                    gutter={logoGutter}
+                    className="flex items-center justify-center h-full"
+                />
+            </div>
+
+            <div className="flex-1 min-h-0 overflow-hidden">
+                {isCollapsed ? (
+                    <div className="side-nav-content py-4 px-3">
+                        {menuContent}
                     </div>
-                    {sideNavCollapse ? (
-                        menuContent
-                    ) : (
-                        <div className="side-nav-content">
-                            <ScrollBar autoHide direction={direction}>
-                                {menuContent}
-                            </ScrollBar>
-                        </div>
-                    )}
-                </div>
-            )}
-        </>
+                ) : (
+                    <div className="side-nav-content h-full">
+                        <ScrollBar
+                            autoHide
+                            direction={direction}
+                            className="h-full"
+                        >
+                            {menuContent}
+                        </ScrollBar>
+                    </div>
+                )}
+            </div>
+        </div>
     )
 }
 
-SideNav.propTypes = {
-    themed: PropTypes.bool,
-    darkMode: PropTypes.bool,
-    themeColor: PropTypes.string,
-}
-
-SideNav.defaultProps = {
-    themed: false,
-    darkMode: false,
-    themeColor: '',
-}
-
-export default SideNav
+export default memo(SideNav)

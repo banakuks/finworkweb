@@ -6,7 +6,7 @@ import { themeConfig } from 'configs/theme.config'
 
 const Theme = (props) => {
     const theme = useSelector((state) => state.theme)
-    const locale = useSelector((state) => state.locale.currentLang)
+    const locale = useSelector((state) => state.locale.currentLang) || 'en'
     const [isDark] = useDarkMode()
 
     const currentTheme = {

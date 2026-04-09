@@ -15,7 +15,7 @@ const languageList = [{ label: 'English', value: 'en', flag: 'us' }]
 export const LanguageSelector = ({ className }) => {
     const [loading, setLoading] = useState(false)
 
-    const locale = useSelector((state) => state.locale.currentLang)
+    const locale = useSelector((state) => state.locale.currentLang) || 'en'
     const dispatch = useDispatch()
 
     const selectLangFlag = useMemo(() => {
