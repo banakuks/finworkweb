@@ -25,7 +25,11 @@ const DefaultItem = (props) => {
 
     return (
         <AuthorityCheck userAuthority={userAuthority} authority={nav.authority}>
-            <MenuItem key={nav.key} eventKey={nav.key} className="mb-2">
+            <MenuItem
+                key={nav.key}
+                eventKey={nav.key}
+                className={`mb-2 ${sideCollapsed ? 'menu-item-collapsed' : ''}`}
+            >
                 <Link
                     to={nav.path}
                     onClick={() =>
@@ -35,9 +39,18 @@ const DefaultItem = (props) => {
                             path: nav.path,
                         })
                     }
-                    className="flex items-center h-full w-full"
+                    className={`flex items-center h-full w-full ${
+                        sideCollapsed ? 'justify-center !m-0 !p-0' : ''
+                    }`}
                 >
-                    <VerticalMenuIcon icon={nav.icon} />
+                    <span
+                        className={`flex items-center ${
+                            sideCollapsed ? 'justify-center !m-0 !p-0' : ''
+                        }`}
+                    >
+                        <VerticalMenuIcon icon={nav.icon} />
+                    </span>
+
                     {!sideCollapsed && (
                         <span>
                             <Trans

@@ -3,10 +3,12 @@ import { useDispatch } from 'react-redux'
 import ActionBar from './components/ActionBar'
 import ProjectListContent from './components/ProjectListContent'
 import NewProjectDialog from './components/NewProjectDialog'
-import { Container } from 'components/shared'
+// import { Container } from 'components/shared';
 import reducer from './store'
 import { injectReducer } from 'store/index'
 import { getList, getMembers } from './store/dataSlice'
+import { AdaptableCard } from 'components/shared'
+// import { Container } from 'components/shared';
 
 injectReducer('projectList', reducer)
 
@@ -19,11 +21,11 @@ const ProjectList = () => {
     }, [dispatch])
 
     return (
-        <Container className="h-full">
+        <AdaptableCard className="h-full">
             <ActionBar />
             <ProjectListContent />
             <NewProjectDialog />
-        </Container>
+        </AdaptableCard>
     )
 }
 

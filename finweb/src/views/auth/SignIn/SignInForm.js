@@ -14,7 +14,7 @@ import * as Yup from 'yup'
 import useAuth from 'utils/hooks/useAuth'
 
 const validationSchema = Yup.object().shape({
-    userName: Yup.string().required('Please enter your user name'),
+    username: Yup.string().required('Please enter your user name'),
     password: Yup.string().required('Please enter your password'),
     rememberMe: Yup.bool(),
 })
@@ -32,10 +32,14 @@ const SignInForm = (props) => {
     const { signIn } = useAuth()
 
     const onSignIn = async (values, setSubmitting) => {
-        const { userName, password } = values
+        const { username, password } = values
         setSubmitting(true)
+        const trimmedUsername = username.trim()
 
-        const result = await signIn({ userName, password })
+        const result = await signIn({
+            username: trimmedUsername,
+            password,
+        })
 
         if (result.status === 'failed') {
             setMessage(result.message)
@@ -52,10 +56,9 @@ const SignInForm = (props) => {
                 </Alert>
             )}
             <Formik
-                // Remove this initial value
                 initialValues={{
-                    userName: 'admin',
-                    password: '123Qwe',
+                    username: '',
+                    password: '',
                     rememberMe: true,
                 }}
                 validationSchema={validationSchema}
@@ -71,27 +74,27 @@ const SignInForm = (props) => {
                     <Form>
                         <FormContainer>
                             <FormItem
-                                label="User Name"
-                                invalid={errors.userName && touched.userName}
-                                errorMessage={errors.userName}
+                                label="Username"
+                                invalid={errors.username && touched.username}
+                                errorMessage={errors.username}
                             >
                                 <Field
                                     type="text"
                                     autoComplete="off"
-                                    name="userName"
-                                    placeholder="User Name"
+                                    name="username"
+                                    placeholder="Shënoni username-in tuaj"
                                     component={Input}
                                 />
                             </FormItem>
                             <FormItem
-                                label="Password"
+                                label="Fjalëkalimi"
                                 invalid={errors.password && touched.password}
                                 errorMessage={errors.password}
                             >
                                 <Field
                                     autoComplete="off"
                                     name="password"
-                                    placeholder="Password"
+                                    placeholder="Shënoni fjalëkalimin tuaj"
                                     component={PasswordInput}
                                 />
                             </FormItem>
@@ -100,23 +103,24 @@ const SignInForm = (props) => {
                                     className="mb-0"
                                     name="rememberMe"
                                     component={Checkbox}
-                                    children="Remember Me"
+                                    children="Më mbaj mend"
                                 />
-                                <ActionLink to={forgotPasswordUrl}>
-                                    Forgot Password?
-                                </ActionLink>
+                                {/* <ActionLink to={forgotPasswordUrl}>
+                  Keni harruar fjalëkalimin?
+                </ActionLink> */}
                             </div>
                             <Button
+                                color="gray-800"
                                 block
                                 loading={isSubmitting}
                                 variant="solid"
                                 type="submit"
                             >
-                                {isSubmitting ? 'Signing in...' : 'Sign In'}
+                                {isSubmitting ? 'Duke u Kyçur...' : 'Kyçu'}
                             </Button>
                             <div className="mt-4 text-center">
-                                <span>Don't have an account yet? </span>
-                                <ActionLink to={signUpUrl}>Sign up</ActionLink>
+                                {/* <span>Don't have an account yet? </span> */}
+                                {/* <ActionLink to={signUpUrl}>Sign up</ActionLink> */}
                             </div>
                         </FormContainer>
                     </Form>

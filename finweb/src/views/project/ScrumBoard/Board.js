@@ -1,12 +1,14 @@
 import React, { useEffect, lazy, Suspense } from 'react'
 import { Dialog } from 'components/ui'
 import { Droppable, DragDropContext } from 'react-beautiful-dnd'
-import { getBoards } from './store/dataSlice'
+import { getBoards, getMembers } from './store/dataSlice'
 import { useSelector, useDispatch } from 'react-redux'
 import { updateColumns, updateOrdered } from './store/dataSlice'
 import { closeDialog } from './store/stateSlice'
 import { reorder, reorderQuoteMap } from './utils'
 import BoardColumn from './BoardColumn'
+import toast from 'react-hot-toast'
+import { jwtDecode } from 'jwt-decode'
 
 const TicketContent = lazy(() => import('./TicketContent'))
 const AddNewTicketContent = lazy(() => import('./AddNewTicketContent'))
@@ -25,9 +27,16 @@ const Board = (props) => {
 
     const columns = useSelector((state) => state.scrumBoard.data.columns)
     const ordered = useSelector((state) => state.scrumBoard.data.ordered)
-    const cards = useSelector((state) => state.scrumBoard.data.cards) // ← Add this
+    const cards = useSelector((state) => state.scrumBoard.data.cards)
     const dialogOpen = useSelector((state) => state.scrumBoard.state.dialogOpen)
     const dialogView = useSelector((state) => state.scrumBoard.state.dialogView)
+    const url = process.env.REACT_APP_API_URL
+    const token = useSelector((state) => state.auth.session.token)
+    const decodedToken = jwtDecode(token)
+    const OrganisationAuthorizeKey = decodedToken?.CoreOrganisationID
+    const selectedTab = useSelector(
+        (state) => state.scrumBoard.state.selectedTab
+    )
 
     const onDialogClose = () => {
         dispatch(closeDialog())
@@ -35,29 +44,96 @@ const Board = (props) => {
 
     useEffect(() => {
         dispatch(getBoards())
+        dispatch(getMembers())
     }, [dispatch])
 
-    const onDragEnd = (result) => {
-        // ... your existing onDragEnd logic is perfect
-        if (result.combine) {
-            /* ... */
+    const visibleColumnIds = ordered
+
+    // const updateTicketState = async (ticketId, newState, newOrder) => {
+    //   await fetch('/api/service/hr/Ticket/state', {
+    //     method: 'PUT',
+    //     headers: { 'Content-Type': 'application/json' },
+    //     body: JSON.stringify({
+    //       ticketId,
+    //       state: newState,
+    //       order: newOrder,
+    //     }),
+    //   });
+    // };
+
+    // const updateTicketState = async (ticketId, stateCode, stateId) => {
+    //   try {
+    //     const response = await fetch(`${url}/service/hr/Ticket/state`, {
+    //       method: 'PUT',
+    //       headers: {
+    //         'Content-Type': 'application/json',
+    //         OrganisationAuthorizeKey: OrganisationAuthorizeKey,
+    //       },
+    //       body: JSON.stringify({
+    //         id: ticketId,
+    //         state: stateCode,
+    //         stateID: stateId,
+    //       }),
+    //     });
+
+    //     if (!response.ok) {
+    //       const text = await response.text();
+    //       throw new Error(
+    //         `Failed to update ticket. Status: ${response.status} — ${text}`,
+    //       );
+    //     }
+    //   } catch (error) {
+    //     toast.error(error.message);
+    //     console.error('Error updating ticket:', error);
+    //   }
+    // };
+    const updateTicketState = async (ticketId, targetColumn) => {
+        try {
+            const id = parseInt(ticketId.toString().replace(/\D/g, ''), 10)
+            const statusID = parseInt(targetColumn.id.replace(/\D/g, ''), 10)
+
+            const response = await fetch(`${url}/service/hr/Ticket`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    OrganisationAuthorizeKey,
+                },
+                body: JSON.stringify({
+                    id,
+                    statusID,
+                    title: targetColumn.title,
+                    description: '',
+                    category: '',
+                }),
+            })
+
+            if (!response.ok) {
+                const text = await response.text()
+                throw new Error(
+                    `Failed to update ticket. Status: ${response.status} — ${text}`
+                )
+            }
+        } catch (error) {
+            toast.error(error.message)
         }
+    }
+
+    const onDragEnd = async (result) => {
         if (!result.destination) return
+
         const source = result.source
         const destination = result.destination
 
-        if (
-            source.droppableId === destination.droppableId &&
-            source.index === destination.index
-        ) {
-            return
-        }
-
         if (result.type === 'COLUMN') {
+            if (selectedTab !== 'All') return
+
             const newOrdered = reorder(ordered, source.index, destination.index)
             dispatch(updateOrdered(newOrdered))
             return
         }
+
+        const ticketId = columns[source.droppableId].cardIds[source.index]
+        const targetColumn = columns[destination.droppableId]
 
         const data = reorderQuoteMap({
             quoteMap: columns,
@@ -66,10 +142,11 @@ const Board = (props) => {
         })
 
         dispatch(updateColumns(data.quoteMap))
-    }
 
+        await updateTicketState(ticketId, targetColumn)
+    }
     return (
-        <>
+        <div>
             <DragDropContext onDragEnd={onDragEnd}>
                 <Droppable
                     droppableId="board"
@@ -80,24 +157,33 @@ const Board = (props) => {
                 >
                     {(provided) => (
                         <div
-                            className="scrumboard flex flex-col flex-auto w-full h-full mb-2"
+                            className="scrumboard flex flex-col flex-auto w-full h-full mb-2 bg-white"
                             ref={provided.innerRef}
                             {...provided.droppableProps}
                         >
                             <div className="scrumboard-body flex max-w-full overflow-x-auto h-full mt-4">
-                                {ordered.map((columnId, index) => {
+                                {visibleColumnIds.map((columnId, index) => {
                                     const column = columns[columnId]
                                     const columnCards =
-                                        column.cardIds?.map(
-                                            (cardId) => cards[cardId]
-                                        ) || []
+                                        column.cardIds
+                                            .map((cardId) => cards[cardId])
+                                            .filter((card) => {
+                                                if (selectedTab === 'All')
+                                                    return true
+                                                if (!card?.priority?.priority)
+                                                    return false
+                                                return (
+                                                    card.priority.priority ===
+                                                    selectedTab
+                                                )
+                                            }) || []
 
                                     return (
                                         <BoardColumn
                                             key={columnId}
                                             index={index}
                                             title={column.title}
-                                            contents={columnCards} // ← FIXED: Real card objects
+                                            contents={columnCards}
                                             column={column}
                                             isScrollable={withScrollableColumns}
                                             isCombineEnabled={isCombineEnabled}
@@ -128,7 +214,7 @@ const Board = (props) => {
                     {dialogView === 'ADD_MEMBER' && <AddNewMemberContent />}
                 </Suspense>
             </Dialog>
-        </>
+        </div>
     )
 }
 

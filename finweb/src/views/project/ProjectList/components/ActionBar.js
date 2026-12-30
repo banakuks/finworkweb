@@ -16,9 +16,21 @@ import {
 } from '../store/stateSlice'
 import { useDispatch, useSelector } from 'react-redux'
 import debounce from 'lodash/debounce'
+import { useNavigate } from 'react-router-dom'
+import { AdaptableCard } from 'components/shared'
+// import { FormattedMessage } from 'react-intl'
+import { Breadcrumb } from 'antd'
+import { Link } from 'react-router-dom'
+import { GrAddCircle } from 'react-icons/gr'
 
 const ActionBar = () => {
     const dispatch = useDispatch()
+
+    const navigate = useNavigate()
+
+    const goToProject = () => {
+        navigate('/add-project')
+    }
 
     const inputRef = useRef()
 
@@ -49,8 +61,35 @@ const ActionBar = () => {
     }
 
     return (
-        <div className="lg:flex items-center justify-between mb-4">
-            <h3 className="mb-4 lg:mb-0">Project List</h3>
+        <div className="lg:flex items-center justify-between  bg-white">
+            <header className="border-b pb-3 mr-5 flex flex-wrap gap-2 justify-between items-center">
+                {/* <div>
+                    <Breadcrumb
+                        className="text-sm text-gray-600 mb-2"
+                        items={[
+                            {
+                                title: (
+                                    <Link to="/home">
+                                        <FormattedMessage id="faqja-kryesore" />
+                                    </Link>
+                                ),
+                            },
+                            {
+                                title: <FormattedMessage id="Projektet" />,
+                            },
+                        ]}
+                    />
+
+                    <h3 className="font-bold m-0">
+                        <FormattedMessage id="Projektet" />
+                    </h3>
+
+                    <span className="font-thin text-gray-600">
+                        <FormattedMessage id="manageproject" />
+                    </span>
+                </div> */}
+            </header>
+            <h3 className="mb-4 lg:mb-0"></h3>
             <div className="flex flex-col md:flex-row md:items-center gap-1">
                 <Input
                     ref={inputRef}
@@ -91,12 +130,25 @@ const ActionBar = () => {
                 </Tooltip>
                 <Button
                     size="sm"
-                    variant="twoTone"
-                    icon={<HiOutlinePlusCircle />}
-                    onClick={onAddNewProject}
+                    color="gray-800"
+                    variant="solid"
+                    // icon={<GrAddCircle size={18} />}
+                    onClick={goToProject}
                 >
+                    {/* <FormattedMessage
+                        id="New project"
+                        defaultMessage="New project"
+                    /> */}
                     New Project
                 </Button>
+                {/* <Button
+          size="sm"
+          variant="twoTone"
+          icon={<HiOutlinePlusCircle />}
+          onClick={goToProject}
+        >
+          New Project
+        </Button> */}
             </div>
         </div>
     )

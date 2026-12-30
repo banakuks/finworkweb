@@ -1,17 +1,21 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Tabs } from 'components/ui'
-import { labelList } from './utils'
-import { setSelectedTab } from './store/stateSlice'
 import { useSelector, useDispatch } from 'react-redux'
+import { setSelectedTab, fetchTicketPriorities } from './store/stateSlice'
 
 const { TabNav, TabList } = Tabs
 
 const QuickFilterTab = () => {
     const dispatch = useDispatch()
 
-    const selectedTab = useSelector(
-        (state) => state.scrumBoard.state.selectedTab
-    )
+    const { selectedTab, ticketPriorities, ticketPrioritiesLoading } =
+        useSelector((state) => state.scrumBoard.state)
+
+    useEffect(() => {
+        if (!ticketPriorities || ticketPriorities.length === 0) {
+            dispatch(fetchTicketPriorities())
+        }
+    }, [dispatch, ticketPriorities])
 
     const handleTabChange = (val) => {
         dispatch(setSelectedTab(val))
@@ -21,9 +25,14 @@ const QuickFilterTab = () => {
         <Tabs value={selectedTab} variant="pill" onChange={handleTabChange}>
             <TabList>
                 <TabNav value="All">All</TabNav>
-                {labelList.map((tab, index) => (
-                    <TabNav key={`${tab}-${index}`} value={tab}>
-                        {tab}
+
+                {ticketPrioritiesLoading && (
+                    <span className="px-3 text-xs">Loading…</span>
+                )}
+
+                {ticketPriorities.map((priority) => (
+                    <TabNav key={priority.priority} value={priority.priority}>
+                        {priority.priority}
                     </TabNav>
                 ))}
             </TabList>

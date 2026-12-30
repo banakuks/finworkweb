@@ -13,9 +13,10 @@ const GridItem = ({ data }) => {
         <Card bodyClass="h-full">
             <div className="flex flex-col justify-between h-full">
                 <div className="flex justify-between">
-                    <Link to="/app/scrum-board">
+                    <Link to={`/project/scrum-board/${data.id}`}>
                         <h6>{name}</h6>
                     </Link>
+
                     <ItemDropdown />
                 </div>
                 <p className="mt-4">{desc}</p>

@@ -5,6 +5,7 @@ import ListItem from './ListItem'
 import { Spinner } from 'components/ui'
 import { getList } from '../store/dataSlice'
 import { useDispatch, useSelector } from 'react-redux'
+import { AdaptableCard } from 'components/shared'
 
 const ProjectListContent = () => {
     const dispatch = useDispatch()
@@ -25,7 +26,7 @@ const ProjectListContent = () => {
     return (
         <div
             className={classNames(
-                'mt-6 h-full flex flex-col',
+                'mt-5 h-full flex flex-col',
                 loading && 'justify-center'
             )}
         >

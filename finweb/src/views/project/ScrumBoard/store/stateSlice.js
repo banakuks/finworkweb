@@ -1,4 +1,25 @@
-import { createSlice } from '@reduxjs/toolkit'
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+
+const url = process.env.REACT_APP_API_URL
+
+export const fetchTicketPriorities = createAsyncThunk(
+    'scrumBoard/fetchTicketPriorities',
+    async () => {
+        const res = await fetch(`${url}/service/hr/TicketPriority`, {
+            method: 'GET',
+            headers: {
+                accept: '*/*',
+                OrganisationAuthorizeKey: '1',
+            },
+        })
+
+        if (!res.ok) {
+            throw new Error('Failed to fetch ticket priorities')
+        }
+
+        return await res.json()
+    }
+)
 
 const stateSlice = createSlice({
     name: 'scrumBoard/state',
@@ -8,7 +29,12 @@ const stateSlice = createSlice({
         ticketId: '',
         board: '',
         selectedTab: 'All',
+
+        ticketPriorities: [],
+        ticketPrioritiesLoading: false,
+        ticketPrioritiesError: null,
     },
+
     reducers: {
         openDialog: (state) => {
             state.dialogOpen = true
@@ -31,6 +57,22 @@ const stateSlice = createSlice({
         setSelectedTab: (state, action) => {
             state.selectedTab = action.payload
         },
+    },
+
+    extraReducers: (builder) => {
+        builder
+            .addCase(fetchTicketPriorities.pending, (state) => {
+                state.ticketPrioritiesLoading = true
+                state.ticketPrioritiesError = null
+            })
+            .addCase(fetchTicketPriorities.fulfilled, (state, action) => {
+                state.ticketPrioritiesLoading = false
+                state.ticketPriorities = action.payload
+            })
+            .addCase(fetchTicketPriorities.rejected, (state, action) => {
+                state.ticketPrioritiesLoading = false
+                state.ticketPrioritiesError = action.error.message
+            })
     },
 })
 
