@@ -5,32 +5,73 @@ export const reorder = (list, startIndex, endIndex) => {
     return result
 }
 
-export const reorderQuoteMap = ({ quoteMap, source, destination }) => {
-    const current = [...quoteMap[source.droppableId]]
-    const next = [...quoteMap[destination.droppableId]]
-    const target = current[source.index]
+// export const reorderQuoteMap = ({ quoteMap, source, destination }) => {
+//   const current = [...quoteMap[source.droppableId]];
+//   const next = [...quoteMap[destination.droppableId]];
+//   const target = current[source.index];
 
-    // moving to same list
+//   if (source.droppableId === destination.droppableId) {
+//     const reordered = reorder(current, source.index, destination.index);
+//     const result = {
+//       ...quoteMap,
+//       [source.droppableId]: reordered,
+//     };
+//     return {
+//       quoteMap: result,
+//     };
+//   }
+//   current.splice(source.index, 1);
+//   next.splice(destination.index, 0, target);
+//   const result = {
+//     ...quoteMap,
+//     [source.droppableId]: current,
+//     [destination.droppableId]: next,
+//   };
+
+//   return {
+//     quoteMap: result,
+//   };
+// };
+
+//DRAG AND DROP
+export const reorderQuoteMap = ({ quoteMap, source, destination }) => {
+    const startColumn = quoteMap[source.droppableId]
+    const finishColumn = quoteMap[destination.droppableId]
+
     if (source.droppableId === destination.droppableId) {
-        const reordered = reorder(current, source.index, destination.index)
-        const result = {
-            ...quoteMap,
-            [source.droppableId]: reordered,
-        }
+        const newCardIds = Array.from(startColumn.cardIds)
+        const [moved] = newCardIds.splice(source.index, 1)
+        newCardIds.splice(destination.index, 0, moved)
+
         return {
-            quoteMap: result,
+            quoteMap: {
+                ...quoteMap,
+                [startColumn.id]: {
+                    ...startColumn,
+                    cardIds: newCardIds,
+                },
+            },
         }
     }
-    current.splice(source.index, 1)
-    next.splice(destination.index, 0, target)
-    const result = {
-        ...quoteMap,
-        [source.droppableId]: current,
-        [destination.droppableId]: next,
-    }
+
+    const startCardIds = Array.from(startColumn.cardIds)
+    const [moved] = startCardIds.splice(source.index, 1)
+
+    const finishCardIds = Array.from(finishColumn.cardIds)
+    finishCardIds.splice(destination.index, 0, moved)
 
     return {
-        quoteMap: result,
+        quoteMap: {
+            ...quoteMap,
+            [startColumn.id]: {
+                ...startColumn,
+                cardIds: startCardIds,
+            },
+            [finishColumn.id]: {
+                ...finishColumn,
+                cardIds: finishCardIds,
+            },
+        },
     }
 }
 

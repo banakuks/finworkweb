@@ -26,6 +26,7 @@ import {
     setSelectedBoard,
 } from './store/stateSlice'
 import requiredFieldValidation from 'utils/requiredFieldValidation'
+// import { FormattedMessage } from 'react-intl'
 
 const RenameForm = ({ title, closeRenameForm, columns, ordered }) => {
     const dispatch = useDispatch()
@@ -89,7 +90,7 @@ const RenameForm = ({ title, closeRenameForm, columns, ordered }) => {
 }
 
 const BoardTitle = (props) => {
-    const { dragHandleProps, title } = props
+    const { dragHandleProps, title, column } = props
 
     const columns = useSelector((state) => state.scrumBoard.data.columns)
     const ordered = useSelector((state) => state.scrumBoard.data.ordered)
@@ -118,7 +119,7 @@ const BoardTitle = (props) => {
     const onAddNewTicket = () => {
         dispatch(openDialog())
         dispatch(updateDialogView('NEW_TICKET'))
-        dispatch(setSelectedBoard(title))
+        dispatch(setSelectedBoard(column.id))
     }
 
     const onDelete = () => {
@@ -155,15 +156,12 @@ const BoardTitle = (props) => {
                         placement="bottom-end"
                         renderTitle={<EllipsisButton />}
                     >
-                        <Dropdown.Item
-                            eventKey="renameBoard"
-                            onClick={onRenameActive}
-                        >
-                            <span className="text-lg">
-                                <HiOutlinePencil />
-                            </span>
-                            <span className="ml-2 rtl:mr-2">Rename</span>
-                        </Dropdown.Item>
+                        {/* <Dropdown.Item eventKey="renameBoard" onClick={onRenameActive}>
+              <span className="text-lg">
+                <HiOutlinePencil />
+              </span>
+              <span className="ml-2 rtl:mr-2">Rename</span>
+            </Dropdown.Item> */}
                         <Dropdown.Item
                             eventKey="addTicket"
                             onClick={onAddNewTicket}
@@ -171,17 +169,17 @@ const BoardTitle = (props) => {
                             <span className="text-lg">
                                 <HiOutlinePlusCircle />
                             </span>
-                            <span className="ml-2 rtl:mr-2">Add Ticket</span>
-                        </Dropdown.Item>
-                        <Dropdown.Item
-                            eventKey="deleteBoard"
-                            onClick={onBoardDelete}
-                        >
-                            <span className="text-lg">
-                                <HiOutlineTrash />
+                            <span className="ml-2 rtl:mr-2">
+                                {/* <FormattedMessage id="AddTicket" /> */}
+                                Add ticket
                             </span>
-                            <span className="ml-2 rtl:mr-2">Delete Board</span>
                         </Dropdown.Item>
+                        {/* <Dropdown.Item eventKey="deleteBoard" onClick={onBoardDelete}>
+              <span className="text-lg">
+                <HiOutlineTrash />
+              </span>
+              <span className="ml-2 rtl:mr-2">Delete Board</span>
+            </Dropdown.Item> */}
                     </Dropdown>
                 </>
             )}
@@ -202,14 +200,13 @@ const BoardTitle = (props) => {
                             </span>
                         </Avatar>
                     </div>
-                    <div className="ml-4 rtl:mr-4">
-                        <h5 className="mb-2">Delete Board</h5>
-                        <p>
-                            Are you sure you want to delete this board? All the
-                            tickets under this board will be deleted as well.
-                            This action cannot be undone.
-                        </p>
-                    </div>
+                    {/* <div className="ml-4 rtl:mr-4">
+            <h5 className="mb-2">Delete Board</h5>
+            <p>
+              Are you sure you want to delete this board? All the tickets under
+              this board will be deleted as well. This action cannot be undone.
+            </p>
+          </div> */}
                 </div>
                 <div className="text-right px-6 py-3 bg-gray-100 dark:bg-gray-700 rounded-bl-lg rounded-br-lg">
                     <Button

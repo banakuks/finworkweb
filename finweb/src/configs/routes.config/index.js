@@ -53,4 +53,20 @@ export const protectedRoutes = [
         ),
         authority: [],
     },
+    {
+        key: 'addticket',
+        path: '/addticket',
+        component: React.lazy(() =>
+            import('views/project/ScrumBoard/components/addticket')
+        ),
+        authority: [],
+    },
+    {
+        key: 'addproject',
+        path: '/add-project',
+        component: React.lazy(() =>
+            import('views/project/ProjectList/Project')
+        ),
+        authority: [],
+    },
 ]

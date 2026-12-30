@@ -87,7 +87,7 @@ const MyTasks = ({ data = [] }) => {
     })
 
     const onViewAllTask = () => {
-        navigate('/issue')
+        navigate('/scrumboard')
     }
 
     return (

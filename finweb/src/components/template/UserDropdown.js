@@ -2,25 +2,66 @@ import React from 'react'
 import { Avatar, Dropdown } from 'components/ui'
 import withHeaderItem from 'utils/hoc/withHeaderItem'
 import useAuth from 'utils/hooks/useAuth'
-// import { useSelector } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import classNames from 'classnames'
 import { HiOutlineUser, HiOutlineLogout } from 'react-icons/hi'
+import { MdPerson, MdSwitchLeft } from 'react-icons/md'
+import { Building } from 'lucide-react'
+import { jwtDecode } from 'jwt-decode'
 
-const dropdownItemList = []
+const dropdownItemList = [
+    // {
+    //     label: 'Profile',
+    //     path: '/profile',
+    //     icon: <MdPerson />,
+    // },
+    // {
+    //     label: 'Organization',
+    //     path: '/organisationview',
+    //     icon: <Building />,
+    // },
+    // {
+    //     label: 'Change Business',
+    //     path: '/organisationUnitList',
+    //     icon: <MdSwitchLeft />,
+    // },
+]
 
 export const UserDropdown = ({ className }) => {
-    // bind this
-    // const userInfo = useSelector((state) => state.auth.user)
+    const token = useSelector((state) => state.auth.session.token)
+
+    let decodedToken = {}
+    try {
+        decodedToken = token ? jwtDecode(token) : {}
+    } catch (error) {
+        console.error('Invalid token:', error)
+    }
+
+    const profileImg = decodedToken?.Profile
+    const storageUrl = process.env.REACT_APP_API_STORAGE_URL || ''
+
+    const profileSrc = profileImg
+        ? `${storageUrl.replace('/api', '')}${profileImg}`
+        : ''
+
+    const fullName = decodedToken?.unique_name || 'User'
+    const username = decodedToken?.Username || ''
+    const role = decodedToken?.CoreRoleName || ''
 
     const { signOut } = useAuth()
 
     const UserAvatar = (
         <div className={classNames(className, 'flex items-center gap-2')}>
-            <Avatar size={32} shape="circle" icon={<HiOutlineUser />} />
+            <Avatar
+                size={32}
+                shape="circle"
+                src={profileSrc}
+                icon={<HiOutlineUser />}
+            />
             <div className="hidden md:block">
-                <div className="text-xs capitalize">admin</div>
-                <div className="font-bold">User01</div>
+                {/* <div className="text-xs capitalize">{role}</div> */}
+                <div className="font-bold">{fullName}</div>
             </div>
         </div>
     )
@@ -34,19 +75,26 @@ export const UserDropdown = ({ className }) => {
             >
                 <Dropdown.Item variant="header">
                     <div className="py-2 px-3 flex items-center gap-2">
-                        <Avatar shape="circle" icon={<HiOutlineUser />} />
+                        <Avatar
+                            shape="circle"
+                            src={profileSrc}
+                            icon={<HiOutlineUser />}
+                        />
                         <div>
                             <div className="font-bold text-gray-900 dark:text-gray-100">
-                                User01
+                                {fullName}
                             </div>
-                            <div className="text-xs">user01@mail.com</div>
+                            <div className="text-xs">{username}</div>
+                            <div className="text-xs text-gray-500">{role}</div>
                         </div>
                     </div>
                 </Dropdown.Item>
+
                 <Dropdown.Item variant="divider" />
+
                 {dropdownItemList.map((item) => (
                     <Dropdown.Item
-                        key={item.label}
+                        key={item.path}
                         eventKey={item.label}
                         className="mb-1 px-0"
                     >
@@ -63,7 +111,9 @@ export const UserDropdown = ({ className }) => {
                         </Link>
                     </Dropdown.Item>
                 ))}
+
                 {/* <Dropdown.Item variant="divider" /> */}
+
                 <Dropdown.Item
                     onClick={signOut}
                     eventKey="Sign Out"
